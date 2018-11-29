@@ -53,7 +53,7 @@ Bei der Erstellung des Maven Projekts müssen wir lediglich zwei Abhängigkeiten
 ```
 Mehr ist nicht notwendig um Hibernate in Betrieb zu nehmen.
 
-### Java & Hibernate
+## Java & Hibernate
 Die Anwendung die erstellte Instanzen von den Klassen Mission und Task persistieren soll besteht aus folgenden Dateien:
 * Mission.java (POJO)
 * Task.java (POJO)
@@ -61,3 +61,77 @@ Die Anwendung die erstellte Instanzen von den Klassen Mission und Task persistie
 * hibernate.cfg.xml (Hibernate Konfigurationsdatei für die zu verwendene Datenbank)
 * Administrator.java (hier steckt die Logik der Anwendung)
 * HibernateUtil.java (optional, dient lediglich als Singleton-Implementation für die SessionFactory)
+
+### POJO
+Simple Klassen für Mission und Task mit Konstruktor, Getter- und Settermethoden, deren Instanzen in der DB persistiert werden sollen.
+
+### Konfigurationsdatei
+Schauen wir uns mal die hibernate.cfg.xml an.  
+![Hibernate Konfigurationsdatei](https://raw.githubusercontent.com/JannikAdam97/hibernate_eportfolio/master/wikiPics/Hibernateconfig.png)  
+In der Konfigurationsdatei wird Hibernate für die Datenbank, die wir verwenden, konfiguriert.  
+Hier müsst ihr wissen welchen Datenbanktreiber- und dialekt eure Datenbank verwendet. Für die MySQL Workbench Datenbank ist es wie in dem Bild angegeben. Dann müssen wir mit der URL noch angeben wie man unsere Datenbank erreichen kann und den Benutzer der Datenbank den Hibernate verwenden soll, mit ensprechendem Passwort.  
+Interessant ist jetzt nur noch die letzte Zeile in der wir unsere Mappingdatei(en) angeben, die Hibernate verwenden soll.
+
+### Mapping
+Schauen wir uns das MApping für die Klasse Mission in der Mission.hbm.xml an.
+```
+<class name="Mission" table="mission">      
+  <meta attribute="class-description">
+      Diese Klasse beinhaltet die Details des Lernziels;
+  </meta>
+      
+  <id name="id" type="int" column="id">
+     <generator class="native"/>
+  </id>
+      
+  <property name="owner" column="owner" type="string"/>
+  <property name="missionname" column="missionname" type="string"/>
+  <property name="description" column="description" type="string"/>
+  <set name="tasks" cascade="all">
+      <key column="missionid"/>
+      <one-to-many class="Task"/>
+  </set>
+</class>
+```
+In dem Tag **\<class\>** geben wir an auf welche Datenbanktabelle eine Klasse gemappt werden soll.  
+Achtung! -> Case-sensitive  
+In dem Tag **\<meta\>** können wir eine Beschreibung hinterlegen.  
+In dem Tag **\<id\>** geben wir an welches Attribut der Klasse als Primärschlüssel verwendet werden soll. Dieser wird mit dem Tag **\<generator\>** ergänzt, damit sagen wir Hibernate wie die IDs von neuen Einträgen zu generieren sind.  
+In den Tags **\<property\>** geben wir die restlichen Attribute der Klassen an, die auf die entsprechenden Datenbanktabellenspalten gemappt werden.  
+Mit dem Tag **\<set\>** geben wir an, dass die Objektreferenzen der Mission im Set 'tasks' als Fremdschlüsselbeziehung in der Tabelle 'task' in der Spalte 'missionid' eingetragen werden sollen.  
+Der Aufbau für das Mapping für Task ist ähnlich.
+
+### Logik (Administration.java)
+So, jetzt kommen wir zum Herzstück der Anwendung. Hier wollen wir mit Instanzen von Mission und Task simple CRUD-Methoden auf die Datenbank ausüben.  
+Zuerst müssen wir eine SessionFactory erstellen. Ein kurzer Blick in HibernateUtil.java verrät, dass wir diese durch  
+` sessionFactory = new Configuration().configure().buildSessionFactory(); `  
+erzeugen. Aber zurück zu Adminstration.java; ich zeige euch wie man eine neue Task an eine bereits persisiterte Mission hinzufügen kann. Wir nennen die Methode addTask(...). Grundsätzlich gibt es nicht viel zu implementieren. Wir müssen uns mithilfe der **SessionFactory** eine **Session** holen. Das ist die primäre Schnittstelle, mit der wir zu unserer Datenbank kommunizieren. In einer Session können wir **Transaktionen** starten, mit denen wir (getane) Arbeit übermitteln.  
+Die Methode sieht folgendermaßen aus.
+```
+public void addTask(Task task, Integer missionID) {
+        Session session = sessionFactory.openSession();
+        Transaction tx = null;
+
+        try {
+            tx = session.beginTransaction();
+            Mission mission = (Mission) session.get(Mission.class, missionID);
+            mission.getTasks().add(task);
+            tx.commit();
+        } catch (HibernateException e) {
+            if (tx!=null) {
+                tx.rollback();
+            }
+            e.printStackTrace();
+        } finally {
+            session.close();
+        }
+}
+```
+
+Als Parameter wird die Task-Instanz und die ID der Mission, an der wir die Task anhängen sollen, übergeben.
+In der Methode öffnen wir zunächst eine Session mit **openSession()**. Bei Transaktionen kann einiges schief gehen, daher arbeiten wir mit einem try{}catch{}finally{}-Block, damit wir im Falle eines Fehlers die Datenbank bzw. die Session auf einen konsistenten Zustand zurücksetzen können.  
+Wir starten eine Transaktion, da wir mit der Datenbank arbeiten wollen. Wir holen uns das Missionsobjekt mit **session.get(<Klasse>, ID)**. Jetzt können wir das Taskobjekt mit der Setter-Methode von Mission an das Missionobjekt übergeben. Jetzt haben wir das Taskobjekt erfolgreich zur Mission hinzugefügt. Der Aufruf der Methode **session.save(<Objekt>)** ist nicht notwendig, da sich das Missionobjekt im aktuellen Sessionkontext befindet. Somit müssen wir die Transaktionen lediglich übermitteln mit *commit()*. Zum Schluss schließen wir noch die Session und das wars.  
+
+## Schlusswort
+Eigentlich ganz simpel. Es ist zwar viel Initialrbeit gefordert, aber die Arbeit mit Hibernate ist relativ simpel gehalten, dazu kommt, dass wir rein objektorientiert Arbeiten können, auch mit der Datenbank. In meinem Repo findet ihr noch die restlichen CRUD-Methoden.  
+Ich hoffe ich konnte eine gute Einführung geben.
