@@ -16,7 +16,7 @@ Wir besitzen eine Java-Anwendung die folgende Klassen definiert:
 
 Die Klasse Mission besitzt eine Sammlung von Instanzen der Klasse Task.
 Somit besitzt Mission zu Task eine 1:n (One-To-Many) Beziehung.
-Instanzen von Mission (und Task) sollen in der Datenbank persistiert werden.
+Instanzen von Mission (und Task) sollen nun mithilfe von Hibernate in der Datenbank persistiert werden.
 
 ![Mission class header](https://raw.githubusercontent.com/JannikAdam97/hibernate_eportfolio/master/wikiPics/MissionClassHeader.PNG)
 ![Task class header](https://raw.githubusercontent.com/JannikAdam97/hibernate_eportfolio/master/wikiPics/MissionTaskHeader.PNG)
