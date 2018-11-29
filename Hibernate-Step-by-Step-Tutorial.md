@@ -73,7 +73,7 @@ Hier müsst ihr wissen welchen Datenbanktreiber- und dialekt eure Datenbank verw
 Interessant ist jetzt nur noch die letzte Zeile in der wir unsere Mappingdatei(en) angeben, die Hibernate verwenden soll.
 
 ### Mapping
-Schauen wir uns das MApping für die Klasse Mission in der Mission.hbm.xml an.
+Schauen wir uns das Mapping für die Klasse Mission in der Mission.hbm.xml an.
 ```
 <class name="Mission" table="mission">      
   <meta attribute="class-description">
@@ -130,7 +130,7 @@ public void addTask(Task task, Integer missionID) {
 
 Als Parameter wird die Task-Instanz und die ID der Mission, an der wir die Task anhängen sollen, übergeben.
 In der Methode öffnen wir zunächst eine Session mit **openSession()**. Bei Transaktionen kann einiges schief gehen, daher arbeiten wir mit einem try{}catch{}finally{}-Block, damit wir im Falle eines Fehlers die Datenbank bzw. die Session auf einen konsistenten Zustand zurücksetzen können.  
-Wir starten eine Transaktion, da wir mit der Datenbank arbeiten wollen. Wir holen uns das Missionsobjekt mit **session.get(<Klasse>, ID)**. Jetzt können wir das Taskobjekt mit der Setter-Methode von Mission an das Missionobjekt übergeben. Jetzt haben wir das Taskobjekt erfolgreich zur Mission hinzugefügt. Der Aufruf der Methode **session.save(<Objekt>)** ist nicht notwendig, da sich das Missionobjekt im aktuellen Sessionkontext befindet. Somit müssen wir die Transaktionen lediglich übermitteln mit *commit()*. Zum Schluss schließen wir noch die Session und das wars.  
+Wir starten eine Transaktion, da wir mit der Datenbank arbeiten wollen. Wir holen uns das Missionsobjekt mit **session.get(\<Klasse\>, ID)**. Jetzt können wir das Taskobjekt mit der Setter-Methode von Mission an das Missionobjekt übergeben. Jetzt haben wir das Taskobjekt erfolgreich zur Mission hinzugefügt. Der Aufruf der Methode **session.save(\<Objekt\>)** ist nicht notwendig, da sich das Missionobjekt im aktuellen Sessionkontext befindet. Somit müssen wir die Transaktionen lediglich übermitteln mit *commit()*. Zum Schluss schließen wir noch die Session und jetzt kann jede übergebene Task an eine bereits persistierte Mission mit deren ID in die Datenbank eingelagert werden.  
 
 ## Schlusswort
 Eigentlich ganz simpel. Es ist zwar viel Initialrbeit gefordert, aber die Arbeit mit Hibernate ist relativ simpel gehalten, dazu kommt, dass wir rein objektorientiert Arbeiten können, auch mit der Datenbank. In meinem Repo findet ihr noch die restlichen CRUD-Methoden.  
